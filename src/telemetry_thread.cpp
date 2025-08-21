@@ -3,6 +3,8 @@
 #include "types.hpp"
 #include "sensors.hpp"
 #include "storage.hpp"
+#include "led.hpp"
+
 
 // Define shared RTOS objects here (one definition)
 QueueHandle_t gEventQ = nullptr;
@@ -10,6 +12,7 @@ TaskHandle_t  gLoggerTaskHandle = nullptr;
 SpscRing<ImuSample, RING_CAP> gRing;
 
 void telemetryThread(void* pv) {
+  ledReady();  // fuchsia = idle/ready
   if (ENABLE_SERIAL) {
     Serial.printf("[LOG ] core=%d — start\n", xPortGetCoreID());
     Serial.printf("[IMU ] %s on %s @ %lukHz\n",
@@ -31,6 +34,8 @@ void telemetryThread(void* pv) {
       Serial.printf("[START] t=%u us  a_xy>=%.2fg || |gyro|>=%.1f°/s\n",
                     ev.t_us, ACC_START_XY_G, GYRO_START_RAD_S * RAD2DEG);
     }
+
+    ledThrowStart();  // cyan
 
     bool active = true;
     while (active) {
@@ -69,9 +74,16 @@ void telemetryThread(void* pv) {
                           ev.t_us, REST_HOLD_MS, (unsigned)gThrow.count,
                           gThrow.overflowed ? "YES" : "NO", dur_s);
           }
+          ledThrowEnd();  // back to fuchsia
 
           // Write once (applies your minimum-duration filter inside)
-          flushThrowToSPIFFS();
+          const bool wrote = flushThrowToSPIFFS();
+          if (wrote) {
+            ledFlashFileWritten();
+          } else {
+            ledFlashFileNotWritten();
+          }
+
           active = false;
           break;
         }

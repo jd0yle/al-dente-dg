@@ -1,12 +1,19 @@
 #include <Arduino.h>
+#include <Adafruit_NeoPixel.h>
 #include "types.hpp"
 #include "sensors.hpp"
 #include "storage.hpp"
 #include "tasks.hpp"
+#include "led.hpp"
+
 
 void setup() {
   Serial.begin(115200);
   delay(200);
+
+  ledInit();
+  ledBoot();   // yellow on boot
+
 
 #if ENABLE_SPIFFS_FLUSH
   ensureSpiffsMounted();   // prints stats and formats if needed
