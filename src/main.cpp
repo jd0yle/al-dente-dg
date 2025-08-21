@@ -112,18 +112,18 @@ void loop() {
   }
 
 
-#if FUSION_ENABLED
-  {
-    const float ax = rf.ax / ACC_LSB_PER_G; // m/s^2
-    const float ay = rf.ay / ACC_LSB_PER_G;
-    const float az = rf.az / ACC_LSB_PER_G;
-    const float grx = (rf.gx / GYRO_LSB_PER_DPS) * (PI/180.0f);
-    const float gry = (rf.gy / GYRO_LSB_PER_DPS) * (PI/180.0f);
-    const float grz = (rf.gz / GYRO_LSB_PER_DPS) * (PI/180.0f);
-    const float mx_uT = mx_mG / 10.0f; const float my_uT = my_mG / 10.0f; const float mz_uT = mz_mG / 10.0f;
-    sensors.fusionUpdate(grx, gry, grz, ax, ay, az, haveMag, mx_uT, my_uT, mz_uT);
-  }
-#endif
+  #if FUSION_ENABLED
+        {
+          const float ax = rf.ax / ACC_LSB_PER_G; // m/s^2
+          const float ay = rf.ay / ACC_LSB_PER_G;
+          const float az = rf.az / ACC_LSB_PER_G;
+          const float grx = (rf.gx / GYRO_LSB_PER_DPS) * (PI/180.0f);
+          const float gry = (rf.gy / GYRO_LSB_PER_DPS) * (PI/180.0f);
+          const float grz = (rf.gz / GYRO_LSB_PER_DPS) * (PI/180.0f);
+          const float mx_uT = mx_mG / 10.0f; const float my_uT = my_mG / 10.0f; const float mz_uT = mz_mG / 10.0f;
+          sensors.fusionUpdate(grx, gry, grz, ax, ay, az, haveMag, mx_uT, my_uT, mz_uT);
+        }
+  #endif
 
   // End detection
   const float omg_rad_s = sqrtf(gx*gx + gy*gy + gz*gz);
