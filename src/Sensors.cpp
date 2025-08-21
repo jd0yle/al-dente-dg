@@ -95,6 +95,7 @@ bool Sensors::stationaryWindow() {
     const float acc = sqrtf(a.acceleration.x*a.acceleration.x + a.acceleration.y*a.acceleration.y + a.acceleration.z*a.acceleration.z);
     sumOmg    += omg;
     sumDeltaG += fabsf(acc - G0);
+    //LOGF("Sensors::stationaryWindow delay for %d us\n", DT_US);
     delayMicroseconds(DT_US);
   }
   const float avgOmg    = sumOmg / N;

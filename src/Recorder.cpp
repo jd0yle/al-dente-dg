@@ -14,6 +14,7 @@ void Recorder::setLastFileName(const char* nm) {
 }
 
 bool Recorder::start() {
+  LOGLN("Checking storage space");
   // Try to meet the target by deleting old throws
   if (!fs_.ensureFreeSpace(MIN_FREE_TO_START)) {
     // If we couldn't free enough, but the FS can still create a file, try anyway.
@@ -26,6 +27,9 @@ bool Recorder::start() {
   }
 
   snprintf(lastFileName_, sizeof(lastFileName_), "/throw_%lu.bin", millis());
+
+  LOGLN("Opening file for writing");
+
   logFile_ = fs_.openForWrite(lastFileName_);
   if (!logFile_) {
     LOGLN("Open failed at start");
