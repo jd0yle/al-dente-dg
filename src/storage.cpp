@@ -4,6 +4,7 @@
 #include <esp_heap_caps.h>
 #include <esp32-hal-psram.h>
 #include "types.hpp"
+#include "ble_uart.hpp"
 
 ThrowBuffer gThrow;  // definition
 
@@ -125,6 +126,11 @@ bool flushThrowToSPIFFS() {
                   (unsigned)gThrow.count, (unsigned)bytes,
                   throwDurationSeconds(), path);
   }
+  #if ENABLE_BLE
+    bleLogPrintf("[FILE] wrote %u samples (%u bytes)  dur=%.2fs  -> %s\n",
+                 (unsigned)gThrow.count, (unsigned)bytes,
+                 throwDurationSeconds(), path);
+  #endif
   return true;
 #else
   return false;

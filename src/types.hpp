@@ -1,5 +1,6 @@
 #pragma once
 #include <Arduino.h>
+#include <math.h>  // if not already present
 
 // ===================== Config toggles/options =====================
 #define ENABLE_SPIFFS_FLUSH  1                 // set 0 to disable writing a file on END
@@ -25,6 +26,12 @@ static constexpr uint32_t IMU_PERIOD_MS = 5;       // ~200 Hz
 // Conversions
 static constexpr float TO_G    = 1.0f / 9.80665f;
 static constexpr float RAD2DEG = 57.29577951308232f;
+
+// ... BLE
+#define ENABLE_BLE             true
+#define ENABLE_BLE_LOG_SAMPLES false   // set true if you want per-sample lines over BLE
+#define BLE_DEVICE_NAME        "al-dente-dg"
+// ...
 
 // ===================== Shared types =====================
 enum EventType : uint8_t { THROW_START = 1, THROW_END = 2 };

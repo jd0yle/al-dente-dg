@@ -4,6 +4,7 @@
 #include "sensors.hpp"
 #include "storage.hpp"
 #include "led.hpp"
+#include "ble_uart.hpp"
 
 
 // Define shared RTOS objects here (one definition)
@@ -25,6 +26,16 @@ void telemetryThread(void* pv) {
     }
   }
 
+  if (ENABLE_BLE) {
+    bleLogPrintf("[LOG ] core=%d — start\n", xPortGetCoreID());
+    bleLogPrintf("[IMU ] %s on %s @ %lukHz\n",
+                 gIMUName, (gIMUBus == &Wire1 ? "Wire1" : "Wire"),
+                 (unsigned long)(I2C_CLOCK_HZ/1000));
+    bleLogPrintf(gMAG ? "[MAG ] %s on %s\n" : "[MAG ] not detected\n",
+                 gMAGName, (gMAGBus == &Wire1 ? "Wire1" : "Wire"));
+  }
+
+
   ThresholdEvent ev;
   for (;;) {
     if (xQueueReceive(gEventQ, &ev, portMAX_DELAY) != pdTRUE) continue;
@@ -33,6 +44,10 @@ void telemetryThread(void* pv) {
     if (ENABLE_SERIAL) {
       Serial.printf("[START] t=%u us  a_xy>=%.2fg || |gyro|>=%.1f°/s\n",
                     ev.t_us, ACC_START_XY_G, GYRO_START_RAD_S * RAD2DEG);
+    }
+    if (ENABLE_BLE) {
+      bleLogPrintf("[START] t=%u us  a_xy>=%.2fg || |gyro|>=%.1f°/s\n",
+                   ev.t_us, ACC_START_XY_G, GYRO_START_RAD_S * RAD2DEG);
     }
 
     ledThrowStart();  // cyan
@@ -51,6 +66,14 @@ void telemetryThread(void* pv) {
                         s.t_us, s.ax_g, s.ay_g, s.az_g,
                         s.gx_rads*RAD2DEG, s.gy_rads*RAD2DEG, s.gz_rads*RAD2DEG,
                         s.mx_uT, s.my_uT, s.mz_uT);
+
+        }
+        // While printing samples:
+        if (ENABLE_BLE && ENABLE_BLE_LOG_SAMPLES) {
+          bleLogPrintf("t=%u us, a_g=(%.3f,%.3f,%.3f), w_dps=(%.1f,%.1f,%.1f), m_uT=(%.1f,%.1f,%.1f)\n",
+                       s.t_us, s.ax_g, s.ay_g, s.az_g,
+                       s.gx_rads*RAD2DEG, s.gy_rads*RAD2DEG, s.gz_rads*RAD2DEG,
+                       s.mx_uT, s.my_uT, s.mz_uT);
         }
       }
 
@@ -73,6 +96,12 @@ void telemetryThread(void* pv) {
             Serial.printf("[ END ] t=%u us  rest>%ums  samples=%u  overflow=%s  dur=%.2fs\n",
                           ev.t_us, REST_HOLD_MS, (unsigned)gThrow.count,
                           gThrow.overflowed ? "YES" : "NO", dur_s);
+          }
+          if (ENABLE_BLE) {
+            const float dur_s = throwDurationSeconds();
+                    bleLogPrintf("[END]%.2fs samples=%u    \n",
+                    ev.t_us, REST_HOLD_MS, (unsigned)gThrow.count,
+                    gThrow.overflowed ? "YES" : "NO", dur_s);
           }
           ledThrowEnd();  // back to fuchsia
 

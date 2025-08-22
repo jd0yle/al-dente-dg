@@ -5,6 +5,7 @@
 #include "storage.hpp"
 #include "tasks.hpp"
 #include "led.hpp"
+#include "ble_uart.hpp"
 
 
 void setup() {
@@ -14,6 +15,9 @@ void setup() {
   ledInit();
   ledBoot();   // yellow on boot
 
+#if ENABLE_BLE
+  bleInit(BLE_DEVICE_NAME);
+#endif
 
 #if ENABLE_SPIFFS_FLUSH
   ensureSpiffsMounted();   // prints stats and formats if needed
